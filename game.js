@@ -169,7 +169,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim();
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -300,5 +300,33 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+// ---- Tema claro/oscuro ----
+const themeBtn = document.getElementById('theme-toggle');
+const themeIcon = document.getElementById('theme-icon');
+const themeText = document.getElementById('theme-text');
+
+function setTheme(theme, save) {
+  const light = theme === 'light';
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  themeBtn.setAttribute('aria-checked', String(light));
+  themeBtn.setAttribute('aria-label', light ? 'Modo claro' : 'Modo oscuro');
+  themeIcon.textContent = light ? '☀️' : '🌙';
+  themeText.textContent = light ? 'Modo claro' : 'Modo oscuro';
+  if (save) {
+    try { localStorage.setItem('tetris-theme', light ? 'light' : 'dark'); } catch (e) {}
+  }
+  if (current && board) draw();
+  if (next) drawNext();
+}
+
+themeBtn.addEventListener('click', () => {
+  setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true);
+  themeBtn.blur(); // evita que Space/Enter vuelvan a activar el botón
+});
+
+let savedTheme = 'dark';
+try { if (localStorage.getItem('tetris-theme') === 'light') savedTheme = 'light'; } catch (e) {}
+setTheme(savedTheme, false);
 
 init();
